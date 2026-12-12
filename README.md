@@ -1,48 +1,49 @@
 # TestCouncil
 
 **Three different LLMs write unit tests for the same function. A synthesis step merges their work into one
-suite.** On 135 Python functions, the council covered 36 to 46 more percentage points of the code than any
-of its members working alone.
+suite.** On 135 Python benchmark functions, the council's suites reach 86% statement coverage and 79% branch
+coverage.
 
 [![tests](https://github.com/sepehrvahedi/testgen-council/actions/workflows/tests.yml/badge.svg)](https://github.com/sepehrvahedi/testgen-council/actions/workflows/tests.yml)
 
 This is the code for my BSc thesis at the Software Quality Research Lab, Sharif University of Technology
-(supervisor: Prof. Seyed-Hassan Mirian-Hosseinabadi): a FastAPI backend that runs the pipeline, a React
+(supervisor: Dr Seyed-Hassan Mirian-Hosseinabadi): a FastAPI backend that runs the pipeline, a React
 front end that streams it live, and the notebooks and data behind the evaluation.
 
 ## The result
 
-135 functions: 45 each from HumanEval, MBPP and TheAlgorithms. Averages over all three:
+135 functions: 45 each from HumanEval, MBPP and TheAlgorithms. Every suite is run with pytest and coverage.py,
+and statement and branch coverage are reported separately (numbers re-measured in December 2026).
 
-| Configuration | Line coverage | Time per function |
-|:--|--:|--:|
-| Qwen 3 235B, alone | 43.0% | 157 s |
-| DeepSeek, alone | 38.6% | 9 s |
-| Gemini 2.0 Flash, alone | 49.0% | 9 s |
-| **Council of the three, generic prompts** | **84.9%** | 175 s |
-| **Council of the three, with roles** | **84.6%** (92.5% branch) | 187 s |
-
-Per dataset (line coverage):
-
-| Dataset | Best single model | Council, no roles | Council, with roles |
+| Configuration | Statement coverage | Branch coverage* | Time per function |
 |:--|--:|--:|--:|
-| HumanEval | 75.4% | 92.4% | 94.6% |
-| MBPP | 63.0% | 95.9% | 93.3% |
-| TheAlgorithms | 22.6% | 66.8% | 65.9% |
+| Council of the three, generic prompts | 86.1% | 79.6% | 175 s |
+| **Council of the three, with roles** | **85.9%** | **79.2%** | 187 s |
 
-Three things I took from it:
+\* Over the 82 functions that have branches; the other 53 have none.
 
-1. **Model diversity does the work.** The council beats each single model by 35.6 to 46.0 points of line
-   coverage (p < 0.001 in every comparison). Different models miss different things.
-2. **Role prompts barely matter.** Giving each model a persona (Coverage Hunter, Assertion Booster, Error
-   Finder, Security Checker, Property Tester, Usage Tester) moved line coverage by between -2.6 and +2.2
-   points depending on the dataset. The difference is not statistically significant (p > 0.05).
-3. **It is not free.** The council takes about three minutes per function, roughly twenty times the fastest
-   single model. The synthesis step also has real work to do: about 85% of the raw tests it receives are
-   redundant.
+Per dataset (statement coverage):
 
-The harder the functions, the bigger the gap: on TheAlgorithms, single models average under 20% line
-coverage and the council reaches 66%.
+| Dataset | Council, no roles | Council, with roles |
+|:--|--:|--:|
+| HumanEval | 92.8% | 95.0% |
+| MBPP | 96.4% | 93.8% |
+| TheAlgorithms | 69.5% | 69.1% |
+
+What I took from it:
+
+1. **Role prompts don't matter.** Giving each model a persona (Coverage Hunter, Assertion Booster, Error
+   Finder, Security Checker, Property Tester, Usage Tester) moved statement coverage by between -2.6 and +2.2
+   points depending on the dataset, and by -0.2 points overall. The difference is not statistically
+   significant (p > 0.05).
+2. **It is not free.** The council takes about three minutes per function. The synthesis step has real work
+   to do: it merges away 72% of the raw tests it receives (56% without roles).
+3. **TheAlgorithms is limited by the benchmark as much as by difficulty.** 27 of its 45 functions rely on
+   helpers, constants or imports that the extraction leaves out, so some generated tests cannot run in any
+   configuration.
+
+The single-model baselines are being re-run with a corrected test-assembly step; the comparison with single
+models will be added here when that run is finished.
 
 ## How it works
 
