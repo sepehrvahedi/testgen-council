@@ -42,8 +42,7 @@ What I took from it:
    helpers, constants or imports that the extraction leaves out, so some generated tests cannot run in any
    configuration.
 
-The single-model baselines are being re-run with a corrected test-assembly step; the comparison with single
-models will be added here when that run is finished.
+These figures cover the council configurations only; this README makes no comparison with single models.
 
 ## How it works
 
